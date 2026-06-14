@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack — Student Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════ LOGIN -->
+<div id="login-page" class="page active">
+  <div class="login-bg">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  </div>
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="logo-box"><svg width="28" height="28" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M8 10h16M8 16h10M8 22h13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      EduTrack
+    </div>
+    <div class="login-card">
+      <div class="login-head"><h1>Welcome back</h1><p>Sign in to continue</p></div>
+
+      <div class="role-tabs">
+        <button class="rtab active" data-role="admin"   onclick="setRole('admin')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg> Admin
+        </button>
+        <button class="rtab" data-role="teacher" onclick="setRole('teacher')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Teacher
+        </button>
+        <button class="rtab" data-role="student" onclick="setRole('student')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg> Student
+        </button>
+      </div>
+
+      <div class="fg">
+        <label>Username</label>
+        <div class="iw">
+          <svg class="ii" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="l-user" placeholder="Enter username" autocomplete="username" oninput="clearFieldError('l-user')"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <div class="iw">
+          <svg class="ii" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="l-pass" placeholder="Enter password" autocomplete="current-password" oninput="clearFieldError('l-pass')"/>
+        </div>
+      </div>
+      <div id="l-err" class="err-msg" style="display:none"></div>
+      <button class="btn-p btn-full" id="l-btn" onclick="handleLogin()">
+        Sign In <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <div class="login-hint">
+        <span id="h-admin">👑 Admin: <strong>admin</strong> / <strong>admin123</strong></span>
+        <span id="h-teacher" style="display:none">🔑 Teacher: <strong>teacher01</strong> / <strong>teacher123</strong></span>
+        <span id="h-student" style="display:none">🎓 Use credentials given by your teacher</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ ADMIN / TEACHER DASHBOARD -->
+<div id="dash-page" class="page">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="logo-box sm"><svg width="18" height="18" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M8 10h16M8 16h10M8 22h13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      EduTrack
+    </div>
+    <nav class="sb-nav" id="sb-nav"></nav>
+    <div class="sb-footer">
+      <div class="sf-user">
+        <div class="av" id="sb-av">A</div>
+        <div>
+          <div class="av-name" id="sb-name">User</div>
+          <div class="av-role" id="sb-role">Role</div>
+        </div>
+      </div>
+      <button class="btn-logout" title="Logout" onclick="handleLogout()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ── Overview ── -->
+    <section class="sec" id="sec-overview">
+      <div class="sec-hdr">
+        <div><h2>Dashboard Overview</h2><p id="ov-sub">Loading…</p></div>
+      </div>
+      <div class="ov-cards" id="ov-cards"></div>
+      <div class="ov-bottom">
+        <div class="ov-panel"><h3>Students by Standard</h3><div id="ov-std-bars"></div></div>
+        <div class="ov-panel" id="ov-teachers-panel"><h3>Recent Teachers</h3><div id="ov-teachers-list"></div></div>
+      </div>
+    </section>
+
+    <!-- ── Students ── -->
+    <section class="sec" id="sec-students">
+      <div class="sec-hdr">
+        <div><h2>Students</h2><p id="stu-sub">All standards</p></div>
+        <div class="hdr-acts">
+          <div class="sort-row">
+            <select id="stu-sort" onchange="loadStudents()">
+              <option value="name">Name</option>
+              <option value="standard">Standard</option>
+              <option value="enrollment_no">Enrollment</option>
+              <option value="avg_marks">Avg Marks</option>
+              <option value="grade">Grade</option>
+            </select>
+            <button class="btn-sort" onclick="toggleStudentSort()"><span id="stu-sort-lbl">ASC</span></button>
+          </div>
+          <button class="btn-p" onclick="showSec('sec-add-student')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Student
+          </button>
+        </div>
+      </div>
+
+      <div class="std-tabs-wrap">
+        <div class="std-tabs" id="std-tabs">
+          <button class="std-tab active" data-std="all" onclick="selectStdTab('all',this)">All</button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="stu-search" placeholder="Search name, enrollment or username…" oninput="filterStudentsView()"/>
+        <button class="clear-search" id="clear-search" onclick="clearSearch()" style="display:none">×</button>
+      </div>
+
+      <div id="stu-loading" class="load-state"><div class="spin"></div><p>Loading…</p></div>
+      <div id="stu-empty" class="empty-state" style="display:none">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <h3>No students found</h3><p>Try a different standard or search term</p>
+      </div>
+      <div id="stu-table-wrap" style="display:none">
+        <div class="tbl-scroll">
+          <table class="dtbl">
+            <thead><tr>
+              <th>Student</th><th>Enrollment</th><th>Standard</th>
+              <th>Subjects &amp; Marks</th><th>Avg</th><th>Grade</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="stu-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Add Student ── -->
+    <section class="sec" id="sec-add-student">
+      <div class="sec-hdr">
+        <div><h2>Add Student</h2><p>Create a new student account</p></div>
+        <button class="btn-s" onclick="showSec('sec-students')">← Back</button>
+      </div>
+      <div class="fcard" id="as-form">
+        <div class="fsec-title">Account Information</div>
+        <div class="fgrid">
+          <div class="fg">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="as-name" placeholder="e.g. Rahul Sharma" oninput="clearFieldError('as-name')"/>
+          </div>
+          <div class="fg">
+            <label>Standard / Class <span class="req">*</span></label>
+            <select id="as-std" onchange="previewEnroll(); clearFieldError('as-std')">
+              <option value="">— Select Standard —</option>
+              <option value="1">1st Standard</option><option value="2">2nd Standard</option>
+              <option value="3">3rd Standard</option><option value="4">4th Standard</option>
+              <option value="5">5th Standard</option><option value="6">6th Standard</option>
+              <option value="7">7th Standard</option><option value="8">8th Standard</option>
+              <option value="9">9th Standard</option><option value="10">10th Standard</option>
+              <option value="11">11th Standard</option><option value="12">12th Standard</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Auto-Generated Enrollment No.</label>
+            <div class="enroll-prev" id="as-enroll">Select a standard first</div>
+          </div>
+          <div class="fg">
+            <label>Username (Login ID) <span class="req">*</span></label>
+            <input type="text" id="as-user" placeholder="e.g. rahul2024" oninput="clearFieldError('as-user')"/>
+          </div>
+          <div class="fg">
+            <label>Password <span class="req">*</span></label>
+            <input type="password" id="as-pass" placeholder="Min 6 chars, at least 1 letter + 1 digit" oninput="clearFieldError('as-pass')"/>
+            <p class="field-hint">Must contain at least one letter and one digit.</p>
+          </div>
+        </div>
+
+        <div class="fsec-title">Subjects &amp; Marks</div>
+        <div class="subj-hdr">
+          <span class="hint-txt">Grade is auto-computed from average marks (0–100 each).</span>
+          <button class="btn-outline" onclick="addSubRow('as-subs')">+ Add Subject</button>
+        </div>
+        <div id="as-subs"></div>
+
+        <div id="as-err" class="err-msg" style="display:none"></div>
+        <div id="as-ok"  class="ok-msg"  style="display:none"></div>
+        <div class="f-acts">
+          <button class="btn-s" onclick="resetAddStudent()">Reset</button>
+          <!-- FIX 2: id="btn-add-student" targeted by setBtnLoading() -->
+          <button class="btn-p" id="btn-add-student" onclick="handleAddStudent()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Student
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Teachers (admin only) ── -->
+    <section class="sec" id="sec-teachers">
+      <div class="sec-hdr">
+        <div><h2>Teachers</h2><p id="tch-sub">All teachers</p></div>
+        <button class="btn-p" onclick="showSec('sec-add-teacher')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Teacher
+        </button>
+      </div>
+      <div class="tch-filters">
+        <div class="search-bar" style="flex:1">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="tch-search" placeholder="Search name, ID, email…" oninput="loadTeachers()"/>
+        </div>
+        <select id="tch-dept" onchange="loadTeachers()" style="width:180px">
+          <option value="">All Departments</option>
+        </select>
+      </div>
+      <div id="tch-loading" class="load-state"><div class="spin"></div><p>Loading…</p></div>
+      <div id="tch-empty"   class="empty-state" style="display:none">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <h3>No teachers found</h3><p>Add your first teacher to get started</p>
+      </div>
+      <div id="tch-grid" class="tch-grid" style="display:none"></div>
+    </section>
+
+    <!-- ── Add Teacher ── -->
+    <section class="sec" id="sec-add-teacher">
+      <div class="sec-hdr">
+        <div><h2>Add Teacher</h2><p>Create a new teacher account</p></div>
+        <button class="btn-s" onclick="showSec('sec-teachers')">← Back</button>
+      </div>
+      <div class="fcard" id="at-form" style="max-width:700px">
+        <div class="fsec-title">Personal Information</div>
+        <div class="fgrid">
+          <div class="fg">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="at-name" placeholder="e.g. Priya Patel" oninput="clearFieldError('at-name')"/>
+          </div>
+          <div class="fg">
+            <label>Employee ID <span class="req">*</span></label>
+            <input type="text" id="at-empid" placeholder="e.g. EMP042" oninput="clearFieldError('at-empid')"/>
+            <p class="field-hint">2–20 alphanumeric characters (will be uppercased).</p>
+          </div>
+          <div class="fg">
+            <label>Email Address <span class="req">*</span></label>
+            <input type="email" id="at-email" placeholder="teacher@school.edu" oninput="clearFieldError('at-email')"/>
+          </div>
+          <div class="fg">
+            <label>Phone Number</label>
+            <input type="tel" id="at-phone" placeholder="e.g. 9876543210" maxlength="10" inputmode="numeric"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,''); clearFieldError('at-phone')"/>
+            <p class="field-hint">10 digits only (e.g. 9876543210). Optional.</p>
+          </div>
+          <div class="fg">
+            <label>Department</label>
+            <input type="text" id="at-dept" placeholder="e.g. Science" oninput="clearFieldError('at-dept')"/>
+          </div>
+          <div class="fg">
+            <label>Qualification</label>
+            <input type="text" id="at-qual" placeholder="e.g. M.Sc. Physics" oninput="clearFieldError('at-qual')"/>
+          </div>
+        </div>
+
+        <div class="fsec-title">Login Credentials</div>
+        <div class="fgrid">
+          <div class="fg">
+            <label>Username <span class="req">*</span></label>
+            <input type="text" id="at-user" placeholder="e.g. priya.patel" oninput="clearFieldError('at-user')"/>
+            <p class="field-hint">Letters, digits, dots, hyphens, underscores only.</p>
+          </div>
+          <div class="fg">
+            <!-- FIX 1: password clearly required on create -->
+            <label>Password <span class="req">*</span></label>
+            <input type="password" id="at-pass" placeholder="Min 6 chars, 1 letter + 1 digit" oninput="clearFieldError('at-pass')"/>
+            <p class="field-hint">Required. Must contain at least one letter and one digit.</p>
+          </div>
+        </div>
+
+        <div id="at-err" class="err-msg" style="display:none"></div>
+        <div id="at-ok"  class="ok-msg"  style="display:none"></div>
+        <div class="f-acts">
+          <button class="btn-s" onclick="initAddTeacherForm()">Reset</button>
+          <!-- FIX 2: id="btn-add-teacher" -->
+          <button class="btn-p" id="btn-add-teacher" onclick="handleAddTeacher()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Teacher
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════ STUDENT DASHBOARD -->
+<div id="student-page" class="page">
+  <div class="stu-topbar">
+    <div class="login-brand" style="margin-bottom:0;color:var(--tx1)">
+      <div class="logo-box sm"><svg width="18" height="18" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M8 10h16M8 16h10M8 22h13" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      EduTrack
+    </div>
+    <div class="stu-top-right">
+      <div class="stu-chip"><div class="av sm" id="sp-av">S</div><span id="sp-user">Student</span></div>
+      <button class="btn-logout" onclick="handleLogout()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </div>
+  </div>
+  <div class="stu-main">
+    <div id="sp-loading" class="load-state"><div class="spin"></div><p>Loading…</p></div>
+    <div id="sp-content" style="display:none">
+      <div class="sp-hero">
+        <div class="sp-av-lg" id="sp-av-lg">R</div>
+        <div class="sp-info">
+          <h1 id="sp-name">Name</h1>
+          <p id="sp-enroll" style="color:var(--tx2);font-size:13px;margin-top:4px"></p>
+          <p id="sp-std-lbl" style="color:var(--tx2);font-size:13px;margin-top:2px"></p>
+          <div class="grade-pill" id="sp-grade">Grade: —</div>
+        </div>
+        <button class="btn-outline edit-name-btn" onclick="openNameModal()">✏ Edit Name</button>
+      </div>
+      <div class="sp-stats" id="sp-stats"></div>
+      <div class="sp-subj-card">
+        <h3>Subject Performance</h3>
+        <div id="sp-subj-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ MODALS -->
+
+<!-- Edit Student -->
+<div class="modal-ov" id="m-edit-student" style="display:none" onclick="overlayClose(event,this)">
+  <div class="modal" style="max-width:640px">
+    <div class="m-hdr"><h3>Edit Student</h3><button class="m-close" onclick="closeModal('m-edit-student')">×</button></div>
+    <div class="m-body" id="es-form">
+      <input type="hidden" id="es-id"/>
+      <div class="fsec-title">Account</div>
+      <div class="fgrid">
+        <div class="fg">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" id="es-name" oninput="clearFieldError('es-name')"/>
+        </div>
+        <div class="fg">
+          <label>Username <span class="req">*</span></label>
+          <input type="text" id="es-user" oninput="clearFieldError('es-user')"/>
+        </div>
+        <div class="fg">
+          <label>New Password <small style="color:var(--tx3)">(blank = keep current)</small></label>
+          <input type="password" id="es-pass" placeholder="Leave blank to keep existing" oninput="clearFieldError('es-pass')"/>
+          <p class="field-hint">Min 6 chars with at least 1 letter and 1 digit, if changing.</p>
+        </div>
+        <div class="fg">
+          <label>Standard <span class="req">*</span></label>
+          <select id="es-std" onchange="clearFieldError('es-std')">
+            <option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option>
+            <option value="4">4th</option><option value="5">5th</option><option value="6">6th</option>
+            <option value="7">7th</option><option value="8">8th</option><option value="9">9th</option>
+            <option value="10">10th</option><option value="11">11th</option><option value="12">12th</option>
+          </select>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <label>Enrollment No.</label>
+          <div class="enroll-prev" id="es-enroll">—</div>
+          <p class="field-hint">Only regenerated if you change the standard.</p>
+        </div>
+      </div>
+      <div class="fsec-title">Subjects &amp; Marks</div>
+      <div class="subj-hdr">
+        <span class="hint-txt">Grade auto-computed on save.</span>
+        <button class="btn-outline" onclick="addSubRow('es-subs')">+ Add Subject</button>
+      </div>
+      <div id="es-subs"></div>
+      <div id="es-err" class="err-msg" style="display:none"></div>
+      <div id="es-ok"  class="ok-msg"  style="display:none"></div>
+    </div>
+    <div class="m-ftr">
+      <button class="btn-s" onclick="closeModal('m-edit-student')">Cancel</button>
+      <!-- FIX 2: id="btn-update-student" -->
+      <button class="btn-p" id="btn-update-student" onclick="handleUpdateStudent()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Save Changes
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Teacher -->
+<div class="modal-ov" id="m-edit-teacher" style="display:none" onclick="overlayClose(event,this)">
+  <div class="modal" style="max-width:660px">
+    <div class="m-hdr"><h3>Edit Teacher</h3><button class="m-close" onclick="closeModal('m-edit-teacher')">×</button></div>
+    <div class="m-body" id="et-form">
+      <input type="hidden" id="et-id"/>
+      <div class="fsec-title">Personal Information</div>
+      <div class="fgrid">
+        <div class="fg">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" id="et-name" oninput="clearFieldError('et-name')"/>
+        </div>
+        <div class="fg">
+          <label>Employee ID <span class="req">*</span></label>
+          <input type="text" id="et-empid" oninput="clearFieldError('et-empid')"/>
+        </div>
+        <div class="fg">
+          <label>Email Address <span class="req">*</span></label>
+          <input type="email" id="et-email" oninput="clearFieldError('et-email')"/>
+        </div>
+        <div class="fg">
+          <!-- Phone: digits only, max 10 -->
+          <label>Phone Number</label>
+          <input type="tel" id="et-phone" placeholder="10-digit number" maxlength="10" inputmode="numeric"
+                 oninput="this.value=this.value.replace(/[^0-9]/g,''); clearFieldError('et-phone')"/>
+          <p class="field-hint">10 digits only (e.g. 9876543210).</p>
+        </div>
+        <div class="fg">
+          <label>Department</label>
+          <input type="text" id="et-dept" oninput="clearFieldError('et-dept')"/>
+        </div>
+        <div class="fg">
+          <label>Qualification</label>
+          <input type="text" id="et-qual" oninput="clearFieldError('et-qual')"/>
+        </div>
+      </div>
+      <div class="fsec-title">Login Credentials</div>
+      <div class="fgrid">
+        <div class="fg">
+          <label>Username <span class="req">*</span></label>
+          <input type="text" id="et-user" oninput="clearFieldError('et-user')"/>
+        </div>
+        <div class="fg">
+          <label>New Password <small style="color:var(--tx3)">(leave blank to keep current)</small></label>
+          <input type="password" id="et-pass" placeholder="Leave blank to keep existing password" oninput="clearFieldError('et-pass')"/>
+          <p class="field-hint">Only fill this to change the password. Leave blank to keep current.</p>
+        </div>
+      </div>
+
+      <!-- Force-reset password (fixes accounts with missing/broken password hash) -->
+      <div id="et-reset-section" style="margin-top:4px;padding:12px 14px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.25);border-radius:8px;display:none">
+        <p style="font-size:12px;color:#fbbf24;margin:0 0 10px;font-weight:500;">
+          ⚠ This teacher cannot log in — their password was not stored correctly. Set a new password below to fix their account.
+        </p>
+        <div class="fgrid" style="margin-bottom:0">
+          <div class="fg" style="margin-bottom:0">
+            <label>Set New Password <span class="req">*</span></label>
+            <input type="password" id="et-reset-pass" placeholder="Min 6 chars, 1 letter + 1 digit" oninput="clearFieldError('et-reset-pass')"/>
+            <div id="et-reset-err" class="field-err" style="display:none"></div>
+          </div>
+          <div class="fg" style="margin-bottom:0;display:flex;align-items:flex-end">
+            <button class="btn-p" id="btn-reset-pass" onclick="handleResetTeacherPassword()" style="width:100%;margin-top:0">
+              Set Password &amp; Enable Login
+            </button>
+          </div>
+        </div>
+        <div id="et-reset-ok" class="ok-msg" style="display:none;margin-top:8px"></div>
+      </div>
+
+      <div id="et-err" class="err-msg" style="display:none"></div>
+      <div id="et-ok"  class="ok-msg"  style="display:none"></div>
+    </div>
+    <div class="m-ftr">
+      <button class="btn-s" onclick="closeModal('m-edit-teacher')">Cancel</button>
+      <button class="btn-p" id="btn-update-teacher" onclick="handleUpdateTeacher()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Save Changes
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="modal-ov" id="m-delete" style="display:none" onclick="overlayClose(event,this)">
+  <div class="modal" style="max-width:420px">
+    <div class="m-hdr danger"><h3>Confirm Delete</h3><button class="m-close" onclick="closeModal('m-delete')">×</button></div>
+    <div class="m-body">
+      <p>Are you sure you want to delete <strong id="del-name"></strong>?<br>This action cannot be undone and will remove all associated data.</p>
+    </div>
+    <div class="m-ftr">
+      <button class="btn-s" onclick="closeModal('m-delete')">Cancel</button>
+      <button class="btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student: Edit Name -->
+<div class="modal-ov" id="m-edit-name" style="display:none" onclick="overlayClose(event,this)">
+  <div class="modal" style="max-width:400px">
+    <div class="m-hdr"><h3>Update Name</h3><button class="m-close" onclick="closeModal('m-edit-name')">×</button></div>
+    <div class="m-body" id="sn-form">
+      <div class="fg">
+        <label>Display Name <span class="req">*</span></label>
+        <input type="text" id="sn-name" placeholder="Your full name" oninput="clearFieldError('sn-name')"/>
+        <p class="field-hint">2–150 characters, letters only.</p>
+      </div>
+      <div id="sn-err" class="err-msg" style="display:none"></div>
+      <div id="sn-ok"  class="ok-msg"  style="display:none"></div>
+    </div>
+    <div class="m-ftr">
+      <button class="btn-s" onclick="closeModal('m-edit-name')">Cancel</button>
+      <button class="btn-p" onclick="handleUpdateName()">Update Name</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
